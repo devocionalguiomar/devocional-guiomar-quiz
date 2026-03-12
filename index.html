@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Devocional Guiomar</title>
+
+<style>
+    body {
+        background: radial-gradient(circle at top, #0a3d2e, #000);
+        font-family: Arial, sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        color: #fff;
+    }
+
+    .quiz-container {
+        background-color: #000;
+        width: 90%;
+        max-width: 420px;
+        padding: 25px;
+        border-radius: 18px;
+        border: 2px solid #20e38b;
+        box-shadow: 0 0 25px rgba(32, 227, 139, 0.6);
+        text-align: center;
+    }
+
+    .logo {
+    width: 190px;
+    margin-bottom: 12px;
+    filter: drop-shadow(0 0 10px #20e38b);
+}
+    }
+
+    h1 {
+        font-size: 28px;
+        margin-bottom: 15px;
+    }
+
+    h2 {
+        font-size: 20px;
+        margin-bottom: 20px;
+        white-space: pre-line;
+    }
+
+    button {
+        width: 100%;
+        padding: 14px;
+        margin: 10px 0;
+        font-size: 16px;
+        font-weight: bold;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .option {
+        background-color: #fff;
+        color: #000;
+        border: 2px solid #20e38b;
+    }
+
+    .option:hover {
+        background-color: #20e38b;
+        color: #000;
+    }
+
+    .menu-btn {
+        background-color: #20e38b;
+        color: #000;
+    }
+
+    .menu-btn:hover {
+        background-color: #16b86f;
+    }
+
+    .hidden {
+        display: none;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="quiz-container">
+
+<img class="logo" src="logo.png" alt="Devocional Guiomar">
+     
+    <h1>Quiz Devocional<br>Guiomar</h1>
+
+    <audio id="somAcerto"
+           src="data:audio/mp3;base64,COLE_AQUI_BASE64_DO_SOM_ACERTO"></audio>
+
+    <audio id="somErro"
+           src="data:audio/mp3;base64,COLE_AQUI_BASE64_DO_SOM_ERRO"></audio>
+
+    <div id="menu">
+        <button class="menu-btn" onclick="startQuiz()">Começar o Quiz</button>
+        <button class="menu-btn" onclick="exitQuiz()">Sair</button>
+    </div>
+
+    <div id="quiz" class="hidden">
+        <h2 id="question"></h2>
+        <div id="options"></div>
+    </div>
+
+    <div id="result" class="hidden"></div>
+</div>
+
+<script>
+const questions = [
+    { q: "Qual é o segundo livro da Bíblia?", options: ["Gênesis","Mateus","Êxodo","Romanos"], answer: 2 },
+    { q: "Quem foi lançado na cova dos leões por causa de sua fé?", options: ["Salomão","Estêvão","Judas Tadeu","Daniel"], answer: 3 },
+    { q: "Qual o maior mandamento de Deus, segundo Jesus?", options: ["Não matarás","Amar a Deus acima de tudo","Não levantar falso testemunho","Não tomar o nome de Deus em vão"], answer: 1 },
+    { q: "Quem abriu o Mar Vermelho?", options: ["Moisés","Abraão","Arão","Josué"], answer: 0 },
+    { q: "Qual destes livros pertence ao Novo Testamento?", options: ["Isaías","Salmos","Romanos","Gênesis"], answer: 2 },
+    { q: "Qual foi o primeiro milagre de Jesus?", options: ["Curar cegos","Transformar água em vinho","Multiplicar pães e peixes","Ressuscitar mortos"], answer: 1 },
+    { q: "Qual foi o apóstolo que ficou cego por 3 dias ao ver Jesus?", options: ["Mateus","João","Tiago","Paulo"], answer: 3 },
+    { q: "Em Mateus 6:33, Jesus ensina a buscar primeiro o quê?", options: ["A riqueza","O Reino de Deus","Fazer competições","Passar o tempo"], answer: 1 },
+    { q: "Quem escreveu a maioria dos Salmos?", options: ["Moisés","Davi","Salomão","Paulo"], answer: 1 },
+    { q: "Jesus disse: Eu sou o caminho, a verdade e a ____", options: ["Luz","Esperança","Vida","Paz"], answer: 2 }
+];
+
+let current = 0;
+let score = 0;
+
+function startQuiz() {
+    menu.classList.add("hidden");
+    quiz.classList.remove("hidden");
+    result.classList.add("hidden");
+    current = 0;
+    score = 0;
+    loadQuestion();
+}
+
+function loadQuestion() {
+    const q = questions[current];
+    question.innerText = `Questão ${current + 1}:\n${q.q}`;
+    options.innerHTML = "";
+
+    q.options.forEach((opt, index) => {
+        const btn = document.createElement("button");
+        btn.innerText = opt;
+        btn.className = "option";
+        btn.onclick = () => checkAnswer(index);
+        options.appendChild(btn);
+    });
+}
+
+function checkAnswer(choice) {
+    if (choice === questions[current].answer) {
+        somAcerto.play();
+        score++;
+        current++;
+        setTimeout(() => {
+            current < questions.length ? loadQuestion() : finishQuiz();
+        }, 500);
+    } else {
+        somErro.play();
+        setTimeout(() => {
+            alert("Você errou! Voltando ao início.");
+            startQuiz();
+        }, 500);
+    }
+}
+
+function finishQuiz() {
+    quiz.classList.add("hidden");
+    result.classList.remove("hidden");
+    result.innerHTML = `
+        <h2>Parabéns!</h2>
+        <p>Você concluiu o Quiz Devocional Guiomar</p>
+        <p><strong>Acertos:</strong> ${score} de 10</p>
+        <button class="menu-btn" onclick="location.reload()">Voltar ao menu</button>
+    `;
+}
+
+function exitQuiz() {
+    alert("Até a próxima!");
+}
+</script>
+
+</body>
+</html>
